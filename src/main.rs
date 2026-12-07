@@ -25,12 +25,7 @@ fn usage() -> ! {
 fn print_standard(std: &sigmaos_security_hardening::ComplianceStandard) {
     println!("{} v{}", std.name, std.version);
     for r in &std.requirements {
-        println!(
-            "  {} [{}] {}",
-            r.id,
-            format!("{:?}", r.status),
-            r.description
-        );
+        println!("  {} [{:?}] {}", r.id, r.status, r.description);
     }
 }
 
