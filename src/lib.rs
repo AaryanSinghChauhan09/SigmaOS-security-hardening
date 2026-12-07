@@ -105,8 +105,12 @@ mod tests {
         let cis = ComplianceChecker.check_cis_benchmark();
         // Assert: no requirement is Passed or Failed without a real check
         for req in &cis.requirements {
-            assert_eq!(req.status, ComplianceStatus::Unknown,
-                "CIS requirement {} should be Unknown before evaluation", req.id);
+            assert_eq!(
+                req.status,
+                ComplianceStatus::Unknown,
+                "CIS requirement {} should be Unknown before evaluation",
+                req.id
+            );
         }
     }
 }

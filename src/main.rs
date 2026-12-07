@@ -3,7 +3,9 @@
 //! Backed by `sigmaos_security_hardening::{HardeningConfig, SecurityAuditor,
 //! SecurityHardener, ComplianceChecker}`.
 
-use sigmaos_security_hardening::{ComplianceChecker, HardeningConfig, SecurityAuditor, SecurityHardener};
+use sigmaos_security_hardening::{
+    ComplianceChecker, HardeningConfig, SecurityAuditor, SecurityHardener,
+};
 use std::env;
 use std::process::exit;
 
@@ -23,19 +25,30 @@ fn usage() -> ! {
 fn print_standard(std: &sigmaos_security_hardening::ComplianceStandard) {
     println!("{} v{}", std.name, std.version);
     for r in &std.requirements {
-        println!("  {} [{}] {}", r.id, format!("{:?}", r.status), r.description);
+        println!(
+            "  {} [{}] {}",
+            r.id,
+            format!("{:?}", r.status),
+            r.description
+        );
     }
 }
 
 fn audit(json: bool) -> Result<(), String> {
     let report = SecurityAuditor.audit().map_err(|e| e.to_string())?;
     if json {
-        println!("{}", serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?);
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?
+        );
     } else {
         println!("Audit report ({}):", report.timestamp);
         println!("  vulnerabilities: {}", report.vulnerabilities.len());
         for v in &report.vulnerabilities {
-            println!("    [{}] {} (fix: {})", v.severity, v.description, v.fix_available);
+            println!(
+                "    [{}] {} (fix: {})",
+                v.severity, v.description, v.fix_available
+            );
         }
         println!("  compliance issues: {}", report.compliance_issues.len());
         for i in &report.compliance_issues {
