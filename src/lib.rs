@@ -4,11 +4,14 @@ pub mod audit;
 pub mod compliance;
 pub mod error;
 pub mod hardening;
+pub mod tools;
 
 pub use audit::{AuditReport, SecurityAuditor};
 pub use compliance::{ComplianceChecker, ComplianceStandard};
 pub use error::SecurityError;
 pub use hardening::{HardeningConfig, SecurityHardener};
+// Re-export ComplianceStatus for integration tests
+pub use compliance::ComplianceStatus;
 
 #[cfg(test)]
 mod tests {
@@ -45,19 +48,21 @@ mod tests {
 
     #[test]
     fn cis_benchmark_shape() {
+        // This test checks shape; Unknown-status behaviour is covered by
+        // test_cis_all_requirements_unknown_aaa.
         let cis = ComplianceChecker.check_cis_benchmark();
         assert_eq!(cis.name, "CIS Benchmark");
         assert_eq!(cis.requirements.len(), 3);
-        assert!(cis
-            .requirements
-            .iter()
-            .all(|r| r.status == ComplianceStatus::Unknown));
         assert!(cis.requirements.iter().any(|r| r.id == "CIS-1.1"));
+        // Every requirement must have an evidence string populated by live checks.
+        assert!(cis.requirements.iter().all(|r| r.evidence.is_some()));
     }
 
     #[test]
     fn stig_shape() {
+        std::env::set_var("SIGMAOS_SYSTEMCTL", "/nonexistent-systemctl-xyzzy");
         let stig = ComplianceChecker.check_stig();
+        std::env::remove_var("SIGMAOS_SYSTEMCTL");
         assert_eq!(stig.name, "STIG");
         assert_eq!(stig.requirements.len(), 2);
     }
@@ -101,14 +106,19 @@ mod tests {
 
     #[test]
     fn test_cis_all_requirements_unknown_aaa() {
-        // Arrange + Act
+        // Arrange: point tools at non-existent binaries
+        std::env::set_var("SIGMAOS_SYSTEMCTL", "/nonexistent-systemctl-xyzzy");
+        std::env::set_var("SIGMAOS_UFW", "/nonexistent-ufw-xyzzy");
+        // Act
         let cis = ComplianceChecker.check_cis_benchmark();
-        // Assert: no requirement is Passed or Failed without a real check
+        // Assert: no requirement is Compliant or NonCompliant without mock tools
+        std::env::remove_var("SIGMAOS_SYSTEMCTL");
+        std::env::remove_var("SIGMAOS_UFW");
         for req in &cis.requirements {
             assert_eq!(
                 req.status,
                 ComplianceStatus::Unknown,
-                "CIS requirement {} should be Unknown before evaluation",
+                "CIS requirement {} should be Unknown when tools are absent",
                 req.id
             );
         }

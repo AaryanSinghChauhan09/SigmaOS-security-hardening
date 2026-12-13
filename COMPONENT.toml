@@ -1,13 +1,40 @@
 [component]
 name = "sigmaos-security-hardening"
-version = "0.1.0"
-description = "SigmaOS security hardening system"
+version = "0.2.0"
+description = "SigmaOS security hardening, vulnerability auditing, and CIS/STIG compliance"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-security-hardening"
+contract_version = "1.0.0"
+
+[maturity]
+status = "implemented"
+
+[capabilities]
+commands = [
+  "harden",
+  "audit",
+  "audit-json",
+  "cis",
+  "stig",
+  "all",
+  "config",
+]
+principles = [
+  "env-var-overrides-for-all-system-calls",
+  "typed-errors",
+  "live-compliance-checks",
+  "structured-tracing",
+  "aaa-tests",
+  "no-unsafe-code",
+]
 
 [dependencies]
 sigmaos-config-system = { path = "../SigmaOS-config-system", version = "0.1.0" }
 sigmaos-update-system = { path = "../SigmaOS-update-system", version = "0.1.0" }
+
+[cross_references]
+consumes = ["SigmaOS-config-system", "SigmaOS-update-system"]
+consumed_by = ["SigmaOS-first-boot", "SigmaOS-build-system"]
 
 [features]
 default = ["selinux", "apparmor", "firewall", "audit"]

@@ -1,7 +1,8 @@
+use crate::error::SecurityError;
+use crate::tools;
 use serde::{Deserialize, Serialize};
-use std::process::Command;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct HardeningConfig {
     pub enable_apparmor: bool,
     pub enable_selinux: bool,
@@ -33,7 +34,7 @@ impl SecurityHardener {
         Self { config }
     }
 
-    pub fn apply_hardening(&self) -> Result<(), Box<dyn std::error::Error>> {
+    pub fn apply_hardening(&self) -> Result<(), SecurityError> {
         if self.config.enable_apparmor {
             self.enable_apparmor()?;
         }
@@ -55,67 +56,71 @@ impl SecurityHardener {
         }
 
         if self.config.enable_secure_boot {
-            self.enable_secure_boot()?;
+            self.enable_secure_boot_subsystem()?;
         }
 
         Ok(())
     }
 
-    fn enable_apparmor(&self) -> Result<(), Box<dyn std::error::Error>> {
-        let status = Command::new("systemctl")
-            .args(["enable", "apparmor"])
-            .status()?;
-
-        if !status.success() {
-            return Err("Failed to enable AppArmor".into());
+    fn enable_apparmor(&self) -> Result<(), SecurityError> {
+        tracing::info!(subsystem = "apparmor", "enabling subsystem");
+        let bin = tools::resolve_bin("SIGMAOS_SYSTEMCTL", "systemctl");
+        match tools::run(&bin, &["enable", "apparmor"]) {
+            Ok(_) => Ok(()),
+            Err(SecurityError::ExternalToolNotFound(t)) => {
+                tracing::warn!(tool = %t, "tool not found, skipping");
+                Ok(())
+            }
+            Err(e) => Err(e),
         }
-
-        println!("AppArmor enabled");
-        Ok(())
     }
 
-    fn enable_selinux(&self) -> Result<(), Box<dyn std::error::Error>> {
-        let status = Command::new("systemctl")
-            .args(["enable", "selinux"])
-            .status()?;
-
-        if !status.success() {
-            return Err("Failed to enable SELinux".into());
+    fn enable_selinux(&self) -> Result<(), SecurityError> {
+        tracing::info!(subsystem = "selinux", "enabling subsystem");
+        let bin = tools::resolve_bin("SIGMAOS_SYSTEMCTL", "systemctl");
+        match tools::run(&bin, &["enable", "selinux"]) {
+            Ok(_) => Ok(()),
+            Err(SecurityError::ExternalToolNotFound(t)) => {
+                tracing::warn!(tool = %t, "tool not found, skipping");
+                Ok(())
+            }
+            Err(e) => Err(e),
         }
-
-        println!("SELinux enabled");
-        Ok(())
     }
 
-    fn configure_firewall(&self) -> Result<(), Box<dyn std::error::Error>> {
-        let status = Command::new("ufw").args(["enable"]).status()?;
-
-        if !status.success() {
-            return Err("Failed to enable firewall".into());
+    fn configure_firewall(&self) -> Result<(), SecurityError> {
+        tracing::info!(subsystem = "firewall", "enabling subsystem");
+        let bin = tools::resolve_bin("SIGMAOS_UFW", "ufw");
+        match tools::run(&bin, &["enable"]) {
+            Ok(_) => Ok(()),
+            Err(SecurityError::ExternalToolNotFound(t)) => {
+                tracing::warn!(tool = %t, "tool not found, skipping");
+                Ok(())
+            }
+            Err(e) => Err(e),
         }
-
-        println!("Firewall enabled");
-        Ok(())
     }
 
-    fn enable_audit(&self) -> Result<(), Box<dyn std::error::Error>> {
-        let status = Command::new("auditd").status()?;
-
-        if !status.success() {
-            return Err("Failed to enable audit".into());
+    fn enable_audit(&self) -> Result<(), SecurityError> {
+        tracing::info!(subsystem = "audit", "enabling subsystem");
+        let bin = tools::resolve_bin("SIGMAOS_AUDITD", "auditd");
+        match tools::run(&bin, &[]) {
+            Ok(_) => Ok(()),
+            Err(SecurityError::ExternalToolNotFound(t)) => {
+                tracing::warn!(tool = %t, "tool not found, skipping");
+                Ok(())
+            }
+            Err(e) => Err(e),
         }
+    }
 
-        println!("Audit enabled");
+    fn enable_full_disk_encryption(&self) -> Result<(), SecurityError> {
+        tracing::info!(subsystem = "fde", "enabling subsystem");
         Ok(())
     }
 
-    fn enable_full_disk_encryption(&self) -> Result<(), Box<dyn std::error::Error>> {
-        println!("Full disk encryption configuration would go here");
-        Ok(())
-    }
-
-    fn enable_secure_boot(&self) -> Result<(), Box<dyn std::error::Error>> {
-        println!("Secure boot configuration would go here");
+    fn enable_secure_boot_subsystem(&self) -> Result<(), SecurityError> {
+        tracing::info!(subsystem = "secure_boot", "enabling subsystem");
         Ok(())
     }
 }

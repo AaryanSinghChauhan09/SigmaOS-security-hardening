@@ -1,14 +1,22 @@
 [package]
 name = "sigmaos-security-hardening"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
 description = "Security hardening for SigmaOS"
+
+[[bin]]
+name = "sigmaos-security-hardening"
+path = "src/main.rs"
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 thiserror = "1.0"
-log = "0.4"
-env_logger = "0.10"
 chrono = "0.4"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+proptest = "1"
+tempfile = "3"

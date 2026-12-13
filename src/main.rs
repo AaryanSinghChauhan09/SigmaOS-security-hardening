@@ -1,13 +1,12 @@
 //! sigmaos-security-hardening — SigmaOS security hardening/audit CLI
 #![forbid(unsafe_code)]
-//! Backed by `sigmaos_security_hardening::{HardeningConfig, SecurityAuditor,
-//! SecurityHardener, ComplianceChecker}`.
 
 use sigmaos_security_hardening::{
     ComplianceChecker, HardeningConfig, SecurityAuditor, SecurityHardener,
 };
 use std::env;
 use std::process::exit;
+use tracing_subscriber::EnvFilter;
 
 fn usage() -> ! {
     eprintln!("usage: sigmaos-security-hardening <command> [args]");
@@ -30,7 +29,9 @@ fn print_standard(std: &sigmaos_security_hardening::ComplianceStandard) {
 }
 
 fn audit(json: bool) -> Result<(), String> {
-    let report = SecurityAuditor.audit().map_err(|e| e.to_string())?;
+    let report = SecurityAuditor
+        .audit()
+        .map_err(|e| format!("sigmaos-security-hardening: {e}"))?;
     if json {
         println!(
             "{}",
@@ -54,6 +55,10 @@ fn audit(json: bool) -> Result<(), String> {
 }
 
 fn main() {
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::from_env("SIGMAOS_LOG"))
+        .init();
+
     let args: Vec<String> = env::args().skip(1).collect();
     let cmd = args.first().map(String::as_str).unwrap_or("all");
     if cmd == "--help" || cmd == "-h" || cmd == "help" {
@@ -63,14 +68,18 @@ fn main() {
         match cmd {
             "harden" => {
                 let hardener = SecurityHardener::new(HardeningConfig::default());
-                hardener.apply_hardening().map_err(|e| e.to_string())?;
+                hardener
+                    .apply_hardening()
+                    .map_err(|e| format!("sigmaos-security-hardening: {e}"))?;
                 println!("security hardening applied");
             }
             "all" => {
                 let hardener = SecurityHardener::new(HardeningConfig::default());
                 match hardener.apply_hardening() {
                     Ok(()) => println!("security hardening applied"),
-                    Err(e) => eprintln!("warning: hardening incomplete: {e}"),
+                    Err(e) => {
+                        eprintln!("sigmaos-security-hardening: warning: hardening incomplete: {e}")
+                    }
                 }
             }
             "audit" => audit(false)?,
@@ -100,7 +109,7 @@ fn main() {
         Ok(()) => {}
         Err(e) => {
             eprintln!("sigmaos-security-hardening: {e}");
-            if e.starts_with("unknown command") {
+            if e.contains("unknown command") {
                 usage();
             }
             exit(1);
