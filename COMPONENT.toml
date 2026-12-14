@@ -34,7 +34,7 @@ sigmaos-update-system = { path = "../SigmaOS-update-system", version = "0.1.0" }
 
 [cross_references]
 consumes = ["SigmaOS-config-system", "SigmaOS-update-system"]
-consumed_by = ["SigmaOS-first-boot", "SigmaOS-build-system"]
+consumed_by = ["SigmaOS-first-boot", "SigmaOS-build-system", "SigmaOS-ISO"]
 
 [features]
 default = ["selinux", "apparmor", "firewall", "audit"]
