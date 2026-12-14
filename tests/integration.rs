@@ -1,6 +1,15 @@
 use sigmaos_security_hardening::{
     ComplianceChecker, HardeningConfig, SecurityAuditor, SecurityError, SecurityHardener,
 };
+use std::sync::{Mutex, OnceLock};
+
+/// All tests that mutate process-global env vars must hold this lock for the
+/// full set → act → remove sequence. Without it, parallel test threads race
+/// on SIGMAOS_SYSTEMCTL, SIGMAOS_UFW, SIGMAOS_CVE_CHECK, etc.
+fn env_lock() -> &'static Mutex<()> {
+    static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+    LOCK.get_or_init(|| Mutex::new(()))
+}
 
 /// Return absolute path to a test mock script.
 fn mock(name: &str) -> String {
@@ -13,6 +22,7 @@ fn mock(name: &str) -> String {
 fn harden_with_mock_systemctl_ok() {
     // Arrange
     let script = mock("mock_systemctl.sh");
+    let _guard = env_lock().lock().unwrap();
     std::env::set_var("SIGMAOS_SYSTEMCTL", &script);
     std::env::set_var("SIGMAOS_UFW", &script);
     std::env::set_var("SIGMAOS_AUDITD", &script);
@@ -20,10 +30,11 @@ fn harden_with_mock_systemctl_ok() {
     // Act
     let result = hardener.apply_hardening();
     // Assert
-    assert!(result.is_ok(), "expected Ok, got {result:?}");
     std::env::remove_var("SIGMAOS_SYSTEMCTL");
     std::env::remove_var("SIGMAOS_UFW");
     std::env::remove_var("SIGMAOS_AUDITD");
+    drop(_guard);
+    assert!(result.is_ok(), "expected Ok, got {result:?}");
 }
 
 // ── Task 8.2 ─────────────────────────────────────────────────────────────────
@@ -31,6 +42,7 @@ fn harden_with_mock_systemctl_ok() {
 fn harden_with_mock_fail_returns_err() {
     // Arrange
     let script = mock("mock_fail.sh");
+    let _guard = env_lock().lock().unwrap();
     std::env::set_var("SIGMAOS_SYSTEMCTL", &script);
     // apparmor is first and enabled by default; it will fail
     let hardener = SecurityHardener::new(HardeningConfig {
@@ -45,6 +57,7 @@ fn harden_with_mock_fail_returns_err() {
     let result = hardener.apply_hardening();
     // Assert
     std::env::remove_var("SIGMAOS_SYSTEMCTL");
+    drop(_guard);
     assert!(
         matches!(result, Err(SecurityError::ExternalToolFailed { .. })),
         "expected ExternalToolFailed, got {result:?}"
@@ -56,6 +69,7 @@ fn harden_with_mock_fail_returns_err() {
 fn audit_with_mock_cve_has_one_entry() {
     // Arrange
     let script = mock("mock_cve.sh");
+    let _guard = env_lock().lock().unwrap();
     std::env::set_var("SIGMAOS_CVE_CHECK", &script);
     std::env::set_var("SIGMAOS_LYNIS", "/nonexistent-lynis-xyzzy");
     // Act
@@ -63,6 +77,7 @@ fn audit_with_mock_cve_has_one_entry() {
     // Assert
     std::env::remove_var("SIGMAOS_CVE_CHECK");
     std::env::remove_var("SIGMAOS_LYNIS");
+    drop(_guard);
     assert_eq!(report.vulnerabilities.len(), 1);
     assert_eq!(report.vulnerabilities[0].component, "test-pkg");
 }
@@ -71,6 +86,7 @@ fn audit_with_mock_cve_has_one_entry() {
 #[test]
 fn audit_with_nonexistent_cve_check_returns_empty() {
     // Arrange
+    let _guard = env_lock().lock().unwrap();
     std::env::set_var("SIGMAOS_CVE_CHECK", "/nonexistent-cve-xyzzy");
     std::env::set_var("SIGMAOS_LYNIS", "/nonexistent-lynis-xyzzy");
     // Act
@@ -80,6 +96,7 @@ fn audit_with_nonexistent_cve_check_returns_empty() {
     // Assert
     std::env::remove_var("SIGMAOS_CVE_CHECK");
     std::env::remove_var("SIGMAOS_LYNIS");
+    drop(_guard);
     assert!(report.vulnerabilities.is_empty());
 }
 
@@ -88,11 +105,13 @@ fn audit_with_nonexistent_cve_check_returns_empty() {
 fn cis_1_1_compliant_with_mock_systemctl() {
     // Arrange
     let script = mock("mock_systemctl.sh");
+    let _guard = env_lock().lock().unwrap();
     std::env::set_var("SIGMAOS_SYSTEMCTL", &script);
     // Act
     let cis = ComplianceChecker.check_cis_benchmark();
     // Assert
     std::env::remove_var("SIGMAOS_SYSTEMCTL");
+    drop(_guard);
     let req = cis
         .requirements
         .iter()
@@ -110,11 +129,13 @@ fn cis_1_1_compliant_with_mock_systemctl() {
 fn cis_1_1_non_compliant_with_mock_fail() {
     // Arrange
     let script = mock("mock_fail.sh");
+    let _guard = env_lock().lock().unwrap();
     std::env::set_var("SIGMAOS_SYSTEMCTL", &script);
     // Act
     let cis = ComplianceChecker.check_cis_benchmark();
     // Assert
     std::env::remove_var("SIGMAOS_SYSTEMCTL");
+    drop(_guard);
     let req = cis
         .requirements
         .iter()
