@@ -8,17 +8,16 @@ use std::env;
 use std::process::exit;
 use tracing_subscriber::EnvFilter;
 
+const USAGE: &str = "usage: sigmaos-security-hardening <command> [args]";
+
 fn usage() -> ! {
-    eprintln!("usage: sigmaos-security-hardening <command> [args]");
-    eprintln!("commands:");
-    eprintln!("  harden                     apply hardening profile");
-    eprintln!("  audit                      run security audit");
-    eprintln!("  audit-json                 audit report as JSON");
-    eprintln!("  cis                        CIS benchmark requirements");
-    eprintln!("  stig                       STIG requirements");
-    eprintln!("  all                        harden + audit + compliance (default)");
-    eprintln!("  config                     show hardening profile");
-    exit(2);
+    eprintln!("{USAGE}");
+    std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn print_standard(std: &sigmaos_security_hardening::ComplianceStandard) {
@@ -62,7 +61,7 @@ fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let cmd = args.first().map(String::as_str).unwrap_or("all");
     if cmd == "--help" || cmd == "-h" || cmd == "help" {
-        usage();
+        help();
     }
     let result: Result<(), String> = (|| {
         match cmd {
