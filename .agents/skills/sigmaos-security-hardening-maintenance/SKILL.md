@@ -1,6 +1,6 @@
 ---
 name: sigmaos-security-hardening-maintenance
-description: Maintain SigmaOS-security-hardening (system): SigmaOS security hardening, vulnerability auditing, and CIS/STIG compliance
+description: "Maintain SigmaOS-security-hardening (system): SigmaOS security hardening, vulnerability auditing, and CIS/STIG compliance"
 ---
 
 # SigmaOS-security-hardening Maintenance & Parity Skill
