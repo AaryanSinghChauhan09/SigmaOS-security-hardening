@@ -1,4 +1,4 @@
-# AGENTS.md — Component
+# AGENTS.md — SigmaOS-security-hardening
 
 SigmaOS component: **SigmaOS-security-hardening**.
 
