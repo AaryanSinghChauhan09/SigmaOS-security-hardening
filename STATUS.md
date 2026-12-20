@@ -49,3 +49,10 @@
 - FDE implementation: stub only.
 - Secure Boot implementation: stub only.
 - LSM profile management: not implemented.
+
+## Debian-Edition Readiness
+
+- [ ] nftables ruleset must apply on Debian trixie kernels unchanged;
+      verify against the live image's nftables service.
+- [ ] LUKS2, Secure Boot, and per-boot credential flows must work on the
+      d-i-installed system, not only the Arch image.
