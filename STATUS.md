@@ -56,3 +56,13 @@
       verify against the live image's nftables service.
 - [ ] LUKS2, Secure Boot, and per-boot credential flows must work on the
       d-i-installed system, not only the Arch image.
+
+<!-- sigmaos-whats-next:begin -->
+
+## What's next
+
+- **Declared maturity:** `implemented`
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
+<!-- sigmaos-whats-next:end -->
