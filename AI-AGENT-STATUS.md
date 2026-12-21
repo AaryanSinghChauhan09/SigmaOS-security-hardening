@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-security-hardening
 - **Description:** SigmaOS security hardening, vulnerability auditing, and CIS/STIG compliance
-- **Implementation:** Rust crate — 7 source file(s), ~857 LOC
+- **Implementation:** Rust — 9 source file(s), ~1112 LOC + 4 shell script(s), ~88 LOC
 - **Language:** rust · **Maturity:** implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
 - **Last commit:** docs: fix AGENTS.md title component name (2026-12-20)
