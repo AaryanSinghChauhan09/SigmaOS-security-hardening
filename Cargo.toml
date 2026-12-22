@@ -3,7 +3,7 @@ name = "sigmaos-security-hardening"
 version = "0.2.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Security hardening for SigmaOS"
+description = "SigmaOS security hardening, vulnerability auditing, and CIS/STIG compliance"
 
 [[bin]]
 name = "sigmaos-security-hardening"
