@@ -6,6 +6,10 @@ license = "GPL-3.0-or-later"
 repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-security-hardening"
 contract_version = "1.0.0"
 
+[contract]
+provides = ["sigmaos-security-hardening"]
+depends_on = []
+
 [maturity]
 status = "implemented"
 
