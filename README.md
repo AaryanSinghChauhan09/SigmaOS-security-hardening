@@ -62,9 +62,9 @@ cargo test
 
 ## See Also
 
-- [SigmaOS-config-system](https://github.com/AaryanSinghChauhan09/SigmaOS-config-system) — SigmaOS configuration management (security section)
-- [SigmaOS-update-system](https://github.com/AaryanSinghChauhan09/SigmaOS-update-system) — SigmaOS update system (hardens after updates)
-- [SigmaOS-first-boot](https://github.com/AaryanSinghChauhan09/SigmaOS-first-boot) — SigmaOS first-boot wizard (initial hardening pass)
+- [SigmaOS-config-system](https://github.com/AaryanSinghChauhan09/SigmaOS-config-system) — SigmaOS configuration management (security section) — SigmaOS declarative configuration system
+- [SigmaOS-update-system](https://github.com/AaryanSinghChauhan09/SigmaOS-update-system) — SigmaOS update system (hardens after updates) — SigmaOS rolling release update system — channel/pocket-based update manager
+- [SigmaOS-first-boot](https://github.com/AaryanSinghChauhan09/SigmaOS-first-boot) — SigmaOS first-boot wizard (initial hardening pass) — Post-install first-boot wizard for SigmaOS
 
 ## License
 
