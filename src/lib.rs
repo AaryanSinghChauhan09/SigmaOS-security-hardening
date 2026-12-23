@@ -18,6 +18,11 @@ mod tests {
     use super::*;
     use compliance::ComplianceStatus;
 
+    use std::sync::Mutex;
+
+    // Tests mutate process env vars; serialize them.
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
+
     #[test]
     fn hardening_config_defaults_are_secure() {
         let c = HardeningConfig::default();
@@ -60,6 +65,7 @@ mod tests {
 
     #[test]
     fn stig_shape() {
+        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         std::env::set_var("SIGMAOS_SYSTEMCTL", "/nonexistent-systemctl-xyzzy");
         let stig = ComplianceChecker.check_stig();
         std::env::remove_var("SIGMAOS_SYSTEMCTL");
@@ -106,6 +112,7 @@ mod tests {
 
     #[test]
     fn test_cis_all_requirements_unknown_aaa() {
+        let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         // Arrange: point tools at non-existent binaries
         std::env::set_var("SIGMAOS_SYSTEMCTL", "/nonexistent-systemctl-xyzzy");
         std::env::set_var("SIGMAOS_UFW", "/nonexistent-ufw-xyzzy");
