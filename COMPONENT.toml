@@ -1,5 +1,5 @@
 [component]
-name = "sigmaos-security-hardening"
+name = "SigmaOS-security-hardening"
 version = "0.2.0"
 description = "SigmaOS security hardening, vulnerability auditing, and CIS/STIG compliance"
 license = "GPL-3.0-or-later"
