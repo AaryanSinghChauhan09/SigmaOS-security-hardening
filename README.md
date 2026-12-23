@@ -60,6 +60,11 @@ cargo test
 - Typed `SecurityError` — no `Box<dyn Error>` in the public API
 - All system calls testable without root via env-var overrides
 
+## What's next
+
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## See Also
 
 - [SigmaOS-config-system](https://github.com/AaryanSinghChauhan09/SigmaOS-config-system) — SigmaOS configuration management (security section) — SigmaOS declarative configuration system
