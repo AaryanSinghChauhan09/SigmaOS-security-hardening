@@ -11,7 +11,7 @@ provides = ["sigmaos-security-hardening"]
 depends_on = []
 
 [maturity]
-status = "implemented"
+status = "Implemented"
 
 [capabilities]
 commands = [
