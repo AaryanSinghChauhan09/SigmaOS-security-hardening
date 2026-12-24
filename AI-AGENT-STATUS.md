@@ -7,12 +7,12 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-security-hardening
-- **Description:** SigmaOS security hardening, vulnerability auditing, and CIS/STIG compliance
-- **Implementation:** Rust — 9 source file(s), ~1112 LOC + 4 shell script(s), ~88 LOC
+- **Description:** Security hardening, vulnerability auditing, and CIS/STIG compliance
+- **Implementation:** Rust — 9 source file(s), ~1119 LOC + 4 shell script(s), ~88 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs: sync component contract provides and agent status (2026-12-22)
-- **Working tree:** 1 uncommitted change(s)
+- **Last commit:** skills: add Kali Linux benchmarks to parity skill (2026-12-24)
+- **Working tree:** 4 uncommitted change(s)
 
 ## Connection status
 
@@ -26,6 +26,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## What's next
 
 - **Declared maturity:** `Implemented`
+- **Test evidence:** GitHub Actions CI workflow present (.github/workflows)
 - Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
 - Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
 
